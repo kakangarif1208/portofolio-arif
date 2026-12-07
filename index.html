@@ -32,9 +32,8 @@ section{position:relative}.about{padding:125px 0 135px}.section-grid{display:gri
 .portfolio-video-note{display:flex;justify-content:space-between;gap:16px;padding:13px 3px 2px;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
 @media(max-width:800px){.video-section{padding:88px 0}.video-head{display:block}.video-intro{margin-top:18px}}
 
-/* Warm cursor trail: a subtle ember-and-water glow on pointer devices only. */
-#cursor-flow{position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer-events:none;opacity:.9}
-@media (hover:none),(pointer:coarse){#cursor-flow{display:none}}
+/* Bright warm trail, available to both mouse and touch; never blocks the page. */
+#cursor-flow{position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer-events:none;opacity:1}
 @media (prefers-reduced-motion:reduce){#cursor-flow{display:none}}
 </style>
 </head>
@@ -61,15 +60,14 @@ section{position:relative}.about{padding:125px 0 135px}.section-grid{display:gri
 <script>
 (()=>{
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const pointer=matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if(reduce||!pointer)return;
+  if(reduce)return;
   const canvas=document.createElement('canvas');canvas.id='cursor-flow';canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);
   const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
   let w=0,h=0,dpr=1,last=null,frame=0;const motes=[];
-  function resize(){dpr=Math.min(devicePixelRatio||1,1.6);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+  function resize(){dpr=Math.min(devicePixelRatio||1,1.35);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
   addEventListener('resize',resize,{passive:true});resize();
-  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'&&e.pointerType!=='pen')return;const x=e.clientX,y=e.clientY;if(last){const dx=x-last.x,dy=y-last.y,dist=Math.hypot(dx,dy),steps=Math.min(9,Math.ceil(dist/9));for(let i=0;i<steps;i++){const t=(i+1)/steps;motes.push({x:last.x+dx*t,y:last.y+dy*t,vx:(Math.random()-.5)*.75,vy:-.25-Math.random()*.95,r:3+Math.random()*6,life:1,decay:.018+Math.random()*.016,hue:Math.random()<.72?24:39})}}last={x,y};if(motes.length>140)motes.splice(0,motes.length-140)},{passive:true});
-  function draw(){frame=requestAnimationFrame(draw);ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation='lighter';for(let i=motes.length-1;i>=0;i--){const m=motes[i];m.x+=m.vx;m.y+=m.vy;m.vx*=.985;m.vy-=.008;m.r*=.994;m.life-=m.decay;if(m.life<=0||m.r<.3){motes.splice(i,1);continue}const g=ctx.createRadialGradient(m.x,m.y,0,m.x,m.y,m.r*2.4);g.addColorStop(0,`hsla(${m.hue},100%,78%,${m.life*.7})`);g.addColorStop(.35,`hsla(${m.hue},100%,57%,${m.life*.34})`);g.addColorStop(1,`hsla(${m.hue},100%,45%,0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(m.x,m.y,m.r*2.4,0,Math.PI*2);ctx.fill()}ctx.globalCompositeOperation='source-over'}
+  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&e.buttons!==0)return;const x=e.clientX,y=e.clientY;if(last){const dx=x-last.x,dy=y-last.y,dist=Math.hypot(dx,dy),steps=Math.min(14,Math.ceil(dist/6));for(let i=0;i<steps;i++){const t=(i+1)/steps;motes.push({x:last.x+dx*t,y:last.y+dy*t,vx:(Math.random()-.5)*1.1,vy:-.15-Math.random()*.7,r:6+Math.random()*9,life:1,decay:.012+Math.random()*.009,hue:Math.random()<.72?24:39})}}last={x,y};if(motes.length>220)motes.splice(0,motes.length-220)},{passive:true});
+  function draw(){frame=requestAnimationFrame(draw);ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation='lighter';for(let i=motes.length-1;i>=0;i--){const m=motes[i];m.x+=m.vx;m.y+=m.vy;m.vx*=.985;m.vy-=.008;m.r*=.997;m.life-=m.decay;if(m.life<=0||m.r<.3){motes.splice(i,1);continue}const g=ctx.createRadialGradient(m.x,m.y,0,m.x,m.y,m.r*2.2);g.addColorStop(0,`hsla(${m.hue},100%,78%,${m.life*.95})`);g.addColorStop(.35,`hsla(${m.hue},100%,57%,${m.life*.62})`);g.addColorStop(1,`hsla(${m.hue},100%,45%,0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(m.x,m.y,m.r*2.2,0,Math.PI*2);ctx.fill()}ctx.globalCompositeOperation='source-over'}
   draw();addEventListener('pagehide',()=>cancelAnimationFrame(frame),{once:true});
 })();
 </script>
